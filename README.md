@@ -36,7 +36,7 @@ All outputs are compressed with **Draco mesh compression** and **WebP textures**
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Double Sofa (`FUR-SILLON-001`)** | 1,934,823 tris | 20,726 tris | 2 / 2 | 5 mats · 4 variants | 1K/512 WebP · 5 shared maps | **0.317 MB** |
 | **Kitchen Sink + Faucet (`SINK-SMALL`)** | 6,808 tris | 6,808 tris | 2 / 2 | 4 mats · 3 variants | 512 ORM WebP · 2 shared maps | **0.082 MB** |
-| **AC Minisplit (`AIRE-ACONDICIONADO`)** | 5,510 tris | 5,510 tris | 3 / 3 | 4–6 mats · 2 variants | 1K/512 WebP · 3–5 shared maps | **0.080 MB** |
+| **AC Minisplit (`AIRE-ACONDICIONADO`)** | 5,510 tris | 5,510 tris | 3 / 3 | 6 mats · 2 variants | 512 ORM WebP · 3 shared maps | **0.080 MB** |
 
 ---
 
@@ -77,4 +77,4 @@ If you are a **recruiter, hiring manager, or technical lead** interested in revi
 - Provide a **live technical walkthrough** (running the pipeline & Local Web Studio end-to-end), or
 - Grant **temporary read-only collaborator access** to the private repository upon request.
 
-**Contact:** [GitHub @AnaBriceno](https://github.com/AnaBriceno)
+**Contact:** [LinkedIn](https://www.linkedin.com/in/ana-marcela-brice%C3%B1o-258205b1/) · [ArtStation](https://www.artstation.com/marcela_briceno) · [GitHub @AnaBriceno](https://github.com/AnaBriceno)
