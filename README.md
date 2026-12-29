@@ -10,21 +10,41 @@
 
 ---
 
-## Visual Results (Real Pipeline Outputs)
+## Visual Breakdown (Real Pipeline Outputs)
 
-### Multi-Part Sculpted Furniture (`1.93M tris -> 20.7k tris · 0.317 MB · 4 Variants`)
-Automatically splits fixed base/legs from the upholstered body, runs quad retopology, bakes 16-bit High-to-Low normals & ORM maps, and packs 4 fabric variants with **shared Normal, ORM & tileable BaseColor maps**.
+### 1. Before & After: Raw AI High Poly vs. Automated Low Poly (`FUR-SILLON-001`)
+Turns an ultra-dense **1,934,823-tri** raw Tripo AI sculpt into a clean **20,726-tri** quad-based mesh (**98.9% lighter**), automatically splitting fixed Matte Black legs from the upholstered body (**2 draw calls**).
 
-| Natural Linen (Default) | Forest Olive (`KHR_materials_variants`) | Clean Quad Topology (`Wireframe`) |
+| Before — Raw AI High Poly (`1,934,823 tris`) | After — Automated Low Poly (`20,726 tris` · Quads) |
+| :---: | :---: |
+| ![Raw AI High Poly Wireframe](docs/images/sofa_highpoly_raw.png) | ![Clean Quad Low Poly Wireframe](docs/images/sofa_wireframe.png) |
+
+### 2. 16-bit Cycles Baking & AI-Assisted PBR Micro-Textures
+Stitching, seams, and cushion folds are baked once in **2× supersampled 16-bit** precision and paired with seamless AI-generated micro-textures + glTF `baseColorFactor` tinting — eliminating manual Substance Painter bottlenecks at web catalog scale.
+
+| Baked 16-bit Normal Map (`1K`) | Packed ORM Map (`512` · R:AO G:R B:M) | Seamless AI Linen Swatch |
+| :---: | :---: | :---: |
+| ![Baked 16-bit Normal Map](docs/images/sofa_normal.png) | ![Packed ORM Map](docs/images/sofa_orm.png) | ![Seamless AI Linen Micro-Texture](docs/images/fabric_linen_swatch.png) |
+
+### 3. Multi-Part Material Variants (`KHR_materials_variants` · Shared Maps)
+
+| Natural Linen (Default) | Forest Olive Variant | Clean Quad Topology |
 | :---: | :---: | :---: |
 | ![Sofa Natural Linen](docs/images/sofa_linen.png) | ![Sofa Forest Olive](docs/images/sofa_olive.png) | ![Sofa Quad Wireframe](docs/images/sofa_wireframe.png) |
 
-### Multi-Part Hard-Surface Fixture (`6.8k tris · 0.082 MB · 3 Variants`)
+### 4. Multi-Part Hard-Surface CAD Fixture (`SINK-SMALL` · `6.8k tris · 0.082 MB`)
 Preserves clean CAD geometry under budget, separates fixed basin (`Brushed_Gold`) from variable faucet (`Chrome`, `Matte_Black`, `Brushed_Nickel`), and shares a single compressed WebP ORM map per part.
 
 | Chrome Faucet + Brushed Gold Basin | Matte Black Faucet + Brushed Gold Basin |
 | :---: | :---: |
 | ![Sink Chrome](docs/images/sink_chrome.png) | ![Sink Matte Black](docs/images/sink_black.png) |
+
+### 5. Custom Tooling: Local Web Studio & Automated Visual QA
+Zero-dependency local web interface allowing artists and non-technical teammates to ingest, validate, retouch, and QA assets without touching Python or Blender scripts.
+
+| Ingestion UI, Architectural Presets & Guardrails | Asset Gallery, 5-View QA & Hero Retouch Loop |
+| :---: | :---: |
+| ![Local Web Studio UI](docs/images/web_studio_ui.png) | ![Local Web Studio Asset Gallery & QA](docs/images/web_studio_gallery_qa.jpg) |
 
 ---
 
