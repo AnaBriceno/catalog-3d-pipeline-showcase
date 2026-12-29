@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catalog 3D Pipeline — Live 3D Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --surface: #121214;
+      --surface-2: #1b1b1f;
+      --border: #27272a;
+      --border-hover: #3f3f46;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #f4f4f5;
+      --accent-fg: #09090b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; }
+    .brand span { font-size: 0.78rem; color: var(--muted); }
+    .header-links { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.12s ease;
+    }
+    .btn:hover { border-color: var(--border-hover); }
+    .btn.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: calc(100vh - 110px);
+    }
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; grid-template-rows: auto 58vh; }
+    }
+    aside {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      aside { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .asset-list { display: flex; flex-direction: column; gap: 8px; }
+    .asset-btn {
+      text-align: left;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .asset-btn:hover { border-color: var(--border-hover); }
+    .asset-btn.active {
+      background: #222226;
+      border-color: var(--accent);
+    }
+    .asset-title { font-size: 0.88rem; font-weight: 600; display: block; }
+    .asset-sub { font-size: 0.73rem; color: var(--muted); display: block; margin-top: 3px; }
+    .control-group { display: flex; flex-direction: column; gap: 10px; }
+    .control-group label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    select, input[type="range"] {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+    }
+    input[type="range"] { padding: 0; accent-color: var(--accent); }
+    .stats-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.76rem;
+    }
+    .stat-row { display: flex; justify-content: space-between; gap: 8px; }
+    .stat-row span:first-child { color: var(--muted); }
+    .stage-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #e5e7eb;
+    }
+    model-viewer {
+      width: 100%;
+      flex: 1;
+      min-height: 420px;
+      --poster-color: transparent;
+    }
+    .stage-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(18, 18, 20, 0.78);
+      color: #f4f4f5;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.72rem;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--text); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Catalog 3D Pipeline — Live 3D Showcase</h1>
+      <span>Draco + WebP glTF 2.0 Exports · Shared Normal/ORM Maps · KHR_materials_variants</span>
+    </div>
+    <div class="header-links">
+      <a class="btn" href="https://github.com/AnaBriceno/catalog-3d-pipeline-showcase" target="_blank" rel="noopener">View Showcase README ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <div>
+        <div class="section-label">Sample Assets</div>
+        <div class="asset-list" id="asset-list">
+          <button type="button" class="asset-btn active" data-id="sofa">
+            <span class="asset-title">Double Sofa (FUR-SILLON-001)</span>
+            <span class="asset-sub mono">20,726 tris · 2 draw calls · 0.317 MB</span>
+          </button>
+          <button type="button" class="asset-btn" data-id="sink">
+            <span class="asset-title">Kitchen Sink + Faucet (SINK-SMALL)</span>
+            <span class="asset-sub mono">6,808 tris · 2 draw calls · 0.082 MB</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="section-label">Inspector Controls</div>
+        <label>
+          Material Variant (<span class="mono">KHR_materials_variants</span>)
+          <select id="mv-variant">
+            <option value="">Loading...</option>
+          </select>
+        </label>
+        <label>
+          Exposure (<span class="mono" id="exp-val">1.0</span>)
+          <input id="mv-exposure" type="range" min="0.4" max="2.0" step="0.1" value="1.0" />
+        </label>
+        <label>
+          Studio Background
+          <select id="mv-bg">
+            <option value="#e5e7eb">Light Studio</option>
+            <option value="#18181b">Dark Carbon</option>
+            <option value="#ffffff">Pure White</option>
+          </select>
+        </label>
+        <button id="mv-wire" class="btn" type="button" style="justify-content:center;">Toggle Wireframe (W)</button>
+      </div>
+
+      <div>
+        <div class="section-label">Export Specs</div>
+        <div class="stats-card mono" id="stats-card"></div>
+      </div>
+    </aside>
+
+    <section class="stage-wrap" id="mv-stage">
+      <model-viewer
+        id="mv-canvas"
+        camera-controls
+        shadow-intensity="1"
+        exposure="1.0"
+        environment-image="neutral"
+        tone-mapping="neutral"
+        interaction-prompt="auto">
+      </model-viewer>
+      <div class="stage-hint">Drag to orbit · Scroll to zoom · Press <strong>W</strong> for Wireframe</div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Built by <strong style="color:var(--text);">Ana Briceño</strong> — Technical Artist / 3D Pipeline Developer</span>
+    <span>Source code is private · <a href="https://github.com/AnaBriceno" target="_blank" rel="noopener">github.com/AnaBriceno</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      const ASSETS = {
+        sofa: {
+          title: 'Double Sofa (FUR-SILLON-001)',
+          src: 'docs/models/FUR-SILLON-001.glb',
+          variants: ['Natural_Linen', 'Charcoal_Gray', 'Warm_Sand', 'Forest_Olive'],
+          specs: [
+            ['Source Polycount', '1,934,823 tris'],
+            ['Final Polycount', '20,726 tris'],
+            ['Nodes / Draw Calls', '2 / 2'],
+            ['Materials / Variants', '5 / 4'],
+            ['WebP Maps', '5 shared (1K/512)'],
+            ['Compression', 'Draco + WebP'],
+            ['GLB File Size', '0.317 MB'],
+          ],
+        },
+        sink: {
+          title: 'Kitchen Sink + Faucet (SINK-SMALL)',
+          src: 'docs/models/SINK-SMALL.glb',
+          variants: ['Chrome', 'Matte_Black', 'Brushed_Nickel'],
+          specs: [
+            ['Source Polycount', '6,808 tris'],
+            ['Final Polycount', '6,808 tris'],
+            ['Nodes / Draw Calls', '2 / 2'],
+            ['Materials / Variants', '4 / 3'],
+            ['WebP Maps', '2 shared (512 ORM)'],
+            ['Compression', 'Draco + WebP'],
+            ['GLB File Size', '0.082 MB'],
+          ],
+        },
+      };
+
+      const mv = document.getElementById('mv-canvas');
+      const mvVariant = document.getElementById('mv-variant');
+      const mvExposure = document.getElementById('mv-exposure');
+      const expVal = document.getElementById('exp-val');
+      const mvBg = document.getElementById('mv-bg');
+      const mvStage = document.getElementById('mv-stage');
+      const mvWire = document.getElementById('mv-wire');
+      const statsCard = document.getElementById('stats-card');
+      const assetBtns = Array.from(document.querySelectorAll('.asset-btn'));
+
+      let activeAsset = ASSETS.sofa;
+      let wireOn = false;
+
+      function renderStats(asset) {
+        statsCard.innerHTML = asset.specs
+          .map(([k, v]) => `<div class="stat-row"><span>${k}</span><span>${v}</span></div>`)
+          .join('');
+      }
+
+      function syncVariantsDropdown() {
+        const glbNames = (mv.availableVariants && mv.availableVariants.length) ? mv.availableVariants : [];
+        const names = glbNames.length ? glbNames : activeAsset.variants;
+        const prev = mvVariant.value;
+        mvVariant.innerHTML = names.map((n) => `<option value="${n}">${n}</option>`).join('');
+        const target = names.includes(prev) ? prev : names[0];
+        if (target) {
+          mvVariant.value = target;
+          mv.variantName = target;
+        }
+      }
+
+      function applyWireframe(enabled) {
+        wireOn = enabled;
+        mvWire.classList.toggle('active', wireOn);
+        mvWire.textContent = wireOn ? 'Wireframe: ON (W)' : 'Toggle Wireframe (W)';
+        const sym = Object.getOwnPropertySymbols(mv).find((s) => s.description === 'scene');
+        const scene = sym ? mv[sym] : null;
+        if (!scene || !scene.traverse) return;
+        scene.traverse((obj) => {
+          if (obj.isMesh && obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((mat) => {
+              if ('wireframe' in mat) {
+                mat.wireframe = wireOn;
+                mat.needsUpdate = true;
+              }
+            });
+          }
+        });
+        if (scene.queueRender) scene.queueRender();
+      }
+
+      function loadAsset(id) {
+        const asset = ASSETS[id];
+        if (!asset) return;
+        activeAsset = asset;
+        assetBtns.forEach((b) => b.classList.toggle('active', b.dataset.id === id));
+        renderStats(asset);
+        mvVariant.innerHTML = asset.variants.map((n) => `<option value="${n}">${n}</option>`).join('');
+        mv.variantName = asset.variants[0] || null;
+        applyWireframe(false);
+        mv.removeAttribute('src');
+        requestAnimationFrame(() => {
+          mv.src = asset.src;
+        });
+      }
+
+      mv.addEventListener('load', () => {
+        syncVariantsDropdown();
+        setTimeout(syncVariantsDropdown, 150);
+        if (wireOn) setTimeout(() => applyWireframe(true), 60);
+      });
+
+      mvVariant.addEventListener('change', () => {
+        mv.variantName = mvVariant.value || null;
+        if (wireOn) setTimeout(() => applyWireframe(true), 60);
+      });
+
+      mvExposure.addEventListener('input', () => {
+        const val = parseFloat(mvExposure.value);
+        mv.exposure = val;
+        expVal.textContent = val.toFixed(1);
+      });
+
+      mvBg.addEventListener('change', () => {
+        mvStage.style.background = mvBg.value;
+      });
+
+      mvWire.addEventListener('click', () => applyWireframe(!wireOn));
+      assetBtns.forEach((b) => b.addEventListener('click', () => loadAsset(b.dataset.id)));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'w' || e.key === 'W') {
+          applyWireframe(!wireOn);
+        }
+      });
+
+      loadAsset('sofa');
+    })();
+  </script>
+</body>
+</html>
